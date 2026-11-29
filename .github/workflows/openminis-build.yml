@@ -25,7 +25,12 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           xcrun --sdk iphonesimulator --show-sdk-path
-          brew install ninja llvm libarchive pkgconf meson go
+          brew install ninja llvm lld libarchive pkgconf meson go
+          LLD_BIN="$(brew --prefix lld)/bin"
+          export PATH="$LLD_BIN:$PATH"
+          echo "$LLD_BIN" >> "$GITHUB_PATH"
+          ld.lld --version
+          printf 'void openminis_link_check(void) {}\n' | "$(brew --prefix llvm)/bin/clang" -target aarch64-linux-gnu -fuse-ld=lld -shared -nostdlib -x c - -o "$RUNNER_TEMP/openminis-link-test.so"
           go version
           if ! xcrun --sdk iphoneos metal --version; then
             xcodebuild -downloadComponent MetalToolchain || echo "::warning::Metal toolchain download failed; FFmpeg may omit its optional Metal filter"

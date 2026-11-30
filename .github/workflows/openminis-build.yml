@@ -58,7 +58,7 @@ jobs:
           APP="$RUNNER_TEMP/openminis-derived/Build/Products/Debug-iphoneos/Minis.app"
           EXEC=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Info.plist")
           test -x "$APP/$EXEC"
-          xcrun lipo -verify_arch arm64 "$APP/$EXEC"
+          xcrun lipo "$APP/$EXEC" -verify_arch arm64
           if codesign --display "$APP" >/dev/null 2>&1; then
             echo "::error::Expected an unsigned app"
             exit 1
